@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nén ảnh hàng loạt</title>
+<style>
+  :root { --nen:#f4f6fb; --the:#fff; --chu:#1d2433; --mo:#6b7487; --chinh:#2563eb; --chinh2:#1d4ed8; --xanh:#16a34a; --do:#dc2626; --vien:#e3e7ef; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; background:var(--nen); color:var(--chu); font-size:15px; }
+  .khung { max-width: 980px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .phu { color: var(--mo); margin: 0 0 18px; font-size: 14px; }
+  .the { background: var(--the); border: 1px solid var(--vien); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+  .the h2 { font-size: 15px; margin: 0 0 12px; display:flex; align-items:center; gap:8px; }
+  .so { display:inline-grid; place-items:center; width:22px; height:22px; border-radius:50%; background:var(--chinh); color:#fff; font-size:12px; }
+  .hang { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  button { font: inherit; border: 1px solid var(--vien); background:#fff; color:var(--chu); padding: 9px 14px; border-radius: 9px; cursor:pointer; }
+  button:hover:not(:disabled) { border-color: var(--chinh); }
+  button.chinh { background: var(--chinh); border-color: var(--chinh); color:#fff; font-weight:600; }
+  button.chinh:hover:not(:disabled) { background: var(--chinh2); }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .vung-tha { border: 2px dashed #c6cede; border-radius: 10px; padding: 18px; text-align:center; color: var(--mo); margin-top: 12px; transition: .15s; }
+  .vung-tha.dang-tha { border-color: var(--chinh); background: #eef3ff; color: var(--chinh); }
+  .tt { margin-top: 10px; font-size: 14px; }
+  .tt b { color: var(--chu); }
+  .luoi { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px 22px; }
+  label.nhan { display:block; font-size: 13px; color: var(--mo); margin-bottom: 6px; }
+  select, input[type=number] { font: inherit; padding: 8px 10px; border:1px solid var(--vien); border-radius: 8px; background:#fff; width:100%; }
+  input[type=range] { width: 100%; }
+  .chon-le { display:flex; gap:8px; align-items:flex-start; font-size: 14px; margin-top: 6px; }
+  .chon-le input { margin-top: 3px; }
+  .goi-y { font-size: 12.5px; color: var(--mo); margin-top: 4px; }
+  .thanh { height: 10px; background: #e7ebf3; border-radius: 6px; overflow:hidden; margin: 12px 0 8px; }
+  .thanh > div { height:100%; width:0; background: linear-gradient(90deg, var(--chinh), #60a5fa); transition: width .2s; }
+  .tong { display:flex; flex-wrap:wrap; gap: 8px 22px; font-size: 14px; }
+  .tong b { font-size: 16px; }
+  .xanh { color: var(--xanh); } .do { color: var(--do); }
+  .bang-wrap { max-height: 360px; overflow:auto; margin-top: 12px; border:1px solid var(--vien); border-radius: 8px; }
+  table { width:100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 7px 10px; border-bottom: 1px solid #eef1f6; text-align:left; white-space: nowrap; }
+  th { position: sticky; top:0; background:#f8f9fc; font-weight:600; }
+  td.ten { white-space: normal; word-break: break-all; }
+  .xem { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .xem figure { margin:0; background:#f8f9fc; border:1px solid var(--vien); border-radius:8px; padding:8px; text-align:center; }
+  .xem img { max-width:100%; max-height: 260px; display:block; margin: 0 auto 6px; }
+  .xem figcaption { font-size: 12.5px; color: var(--mo); }
+  .an { display:none !important; }
+  @media (max-width: 600px) { .xem { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="khung">
+  <h1>🗜️ Nén ảnh hàng loạt</h1>
+  <p class="phu">Chọn ảnh lẻ hoặc cả thư mục để giảm dung lượng. Ảnh được xử lý ngay trên máy, không tải lên mạng.</p>
+
+  <div class="the">
+    <h2><span class="so">1</span> Chọn ảnh cần nén</h2>
+    <div class="hang">
+      <button id="nutChonAnh">🖼️ Chọn ảnh…</button>
+      <button id="nutChonThuMuc">📁 Chọn thư mục…</button>
+      <button id="nutXoa" class="an">✖ Bỏ chọn</button>
+    </div>
+    <input type="file" id="oAnh" accept="image/*,.jpg,.jpeg,.png,.webp,.bmp,.gif" multiple class="an">
+    <input type="file" id="oThuMuc" webkitdirectory multiple class="an">
+    <div class="vung-tha" id="vungTha">…hoặc kéo thả ảnh / thư mục vào đây</div>
+    <div class="tt" id="ttChon">Chưa chọn ảnh nào.</div>
+  </div>
+
+  <div class="the">
+    <h2><span class="so">2</span> Tuỳ chọn nén</h2>
+    <div class="luoi">
+      <div>
+        <label class="nhan" for="kichThuoc">Cạnh dài tối đa</label>
+        <select id="kichThuoc">
+          <option value="0">Giữ nguyên kích thước</option>
+          <option value="1280">1280 px (nhẹ, xem trên điện thoại)</option>
+          <option value="1600" selected>1600 px (cân bằng — khuyên dùng)</option>
+          <option value="1920">1920 px (Full HD)</option>
+          <option value="2560">2560 px</option>
+          <option value="3840">3840 px (4K)</option>
+          <option value="khac">Tự nhập…</option>
+        </select>
+        <input type="number" id="kichThuocKhac" class="an" min="200" max="10000" step="10" value="1600" style="margin-top:6px">
+        <div class="goi-y">Ảnh nhỏ hơn mức này giữ nguyên, không phóng to.</div>
+      </div>
+      <div>
+        <label class="nhan" for="chatLuong">Chất lượng: <b id="giaTriCL">75</b>%</label>
+        <input type="range" id="chatLuong" min="40" max="95" step="1" value="75">
+        <div class="goi-y">70–80% là đẹp mà vẫn nhẹ. Càng thấp càng nhẹ nhưng càng mờ.</div>
+      </div>
+      <div>
+        <label class="nhan" for="dinhDang">Định dạng lưu</label>
+        <select id="dinhDang">
+          <option value="jpg" selected>JPG (dùng được mọi nơi)</option>
+          <option value="webp">WebP (nhẹ hơn, dùng cho web)</option>
+          <option value="goc">Giữ định dạng gốc (PNG vẫn là PNG)</option>
+        </select>
+        <div class="goi-y" id="goiYDinhDang">Ảnh PNG có nền trong suốt sẽ được lót nền trắng.</div>
+      </div>
+    </div>
+    <label class="chon-le"><input type="checkbox" id="giuGocNeuLon" checked> <span>Nếu ảnh nén ra <b>nặng hơn</b> ảnh gốc thì giữ nguyên ảnh gốc</span></label>
+    <label class="chon-le"><input type="checkbox" id="giuCauTruc" checked> <span>Giữ nguyên các thư mục con khi lưu (với ảnh chọn theo thư mục)</span></label>
+  </div>
+
+  <div class="the">
+    <h2><span class="so">3</span> Nén và lưu</h2>
+    <div class="hang">
+      <button class="chinh" id="nutNenThuMuc" disabled>💾 Nén và lưu vào thư mục…</button>
+      <button id="nutNenZip" disabled>📦 Nén và tải về file ZIP</button>
+      <button id="nutDung" class="an">⏹ Dừng</button>
+    </div>
+    <div class="goi-y" id="goiYLuu">Lưu vào thư mục: chọn một thư mục <b>khác</b> thư mục ảnh gốc (ví dụ tạo thư mục mới "Anh-da-nen"). Ảnh gốc không bị thay đổi.</div>
+    <div id="vungTienDo" class="an">
+      <div class="thanh"><div id="thanhTienDo"></div></div>
+      <div class="tong" id="tong"></div>
+      <div class="xem an" id="xem">
+        <figure><img id="anhTruoc" alt=""><figcaption id="chuTruoc">Ảnh gốc</figcaption></figure>
+        <figure><img id="anhSau" alt=""><figcaption id="chuSau">Sau khi nén</figcaption></figure>
+      </div>
+      <div class="bang-wrap"><table>
+        <thead><tr><th>Tên ảnh</th><th>Kích thước</th><th>Gốc</th><th>Sau nén</th><th>Giảm</th></tr></thead>
+        <tbody id="bang"></tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const DUOI_ANH = /\.(jpe?g|png|webp|bmp|gif)$/i;
+let dsAnh = [];          // [{ file, duong: 'thumuc/con/ten.jpg' }]
+let dangChay = false, canDung = false;
+
+// ---------- tiện ích ----------
+const kb = n => n >= 1048576 ? (n / 1048576).toFixed(n >= 104857600 ? 0 : 1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+const ganDuoi = (ten, duoi) => ten.replace(/\.[^.\/]+$/, '') + '.' + duoi;
+function capNhatChon() {
+  const tong = dsAnh.reduce((s, a) => s + a.file.size, 0);
+  $('ttChon').innerHTML = dsAnh.length ? `Đã chọn <b>${dsAnh.length}</b> ảnh — tổng <b>${kb(tong)}</b>.` : 'Chưa chọn ảnh nào.';
+  $('nutXoa').classList.toggle('an', !dsAnh.length);
+  $('nutNenThuMuc').disabled = $('nutNenZip').disabled = dangChay || !dsAnh.length;
+  $('nutChonAnh').disabled = $('nutChonThuMuc').disabled = dangChay;
+}
+function themAnh(ds) {
+  const daCo = new Set(dsAnh.map(a => a.duong + '|' + a.file.size));
+  let boQua = 0;
+  for (const a of ds) {
+    if (!DUOI_ANH.test(a.file.name)) { boQua++; continue; }
+    const k = a.duong + '|' + a.file.size; if (daCo.has(k)) continue; daCo.add(k); dsAnh.push(a);
+  }
+  capNhatChon();
+  if (boQua) $('ttChon').innerHTML += ` <span style="color:var(--mo)">(bỏ qua ${boQua} tệp không phải ảnh)</span>`;
+}
+
+// ---------- chọn ảnh / thư mục ----------
+$('nutChonAnh').onclick = async () => {
+  if (window.showOpenFilePicker) {
+    let hs; try { hs = await showOpenFilePicker({ id: 'nenanh-anh', multiple: true, types: [{ description: 'Ảnh', accept: { 'image/*': ['.jpg', '.jpeg', '.png', '.webp', '.bmp', '.gif'] } }] }); } catch (e) { return; }
+    const ds = []; for (const h of hs) ds.push({ file: await h.getFile(), duong: h.name, fh: h }); themAnh(ds);
+  } else $('oAnh').click();
+};
+$('oAnh').onchange = e => { themAnh(Array.from(e.target.files).map(f => ({ file: f, duong: f.name }))); e.target.value = ''; };
+$('nutChonThuMuc').onclick = async () => {
+  if (window.showDirectoryPicker) {
+    let d; try { d = await showDirectoryPicker({ id: 'nenanh-nguon', mode: 'read' }); } catch (e) { return; }
+    $('ttChon').textContent = 'Đang đọc thư mục…';
+    const ds = []; await duyetThuMuc(d, d.name, ds); themAnh(ds);
+  } else $('oThuMuc').click();
+};
+$('oThuMuc').onchange = e => { themAnh(Array.from(e.target.files).map(f => ({ file: f, duong: f.webkitRelativePath || f.name }))); e.target.value = ''; };
+async function duyetThuMuc(d, tienTo, ds) {
+  for await (const [ten, h] of d.entries()) {
+    if (h.kind === 'file') { if (DUOI_ANH.test(ten)) ds.push({ file: await h.getFile(), duong: tienTo + '/' + ten, fh: h }); }
+    else await duyetThuMuc(h, tienTo + '/' + ten, ds);
+  }
+}
+$('nutXoa').onclick = () => { dsAnh = []; capNhatChon(); };
+// kéo thả (cả thư mục)
+const vt = $('vungTha');
+['dragenter', 'dragover'].forEach(k => vt.addEventListener(k, e => { e.preventDefault(); vt.classList.add('dang-tha'); }));
+['dragleave', 'drop'].forEach(k => vt.addEventListener(k, e => { e.preventDefault(); vt.classList.remove('dang-tha'); }));
+vt.addEventListener('drop', async e => {
+  if (dangChay) return;
+  const muc = Array.from(e.dataTransfer.items || []).map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+  if (!muc.length) { themAnh(Array.from(e.dataTransfer.files).map(f => ({ file: f, duong: f.name }))); return; }
+  const ds = []; for (const m of muc) await doc(m, '', ds); themAnh(ds);
+});
+function doc(m, tienTo, ds) {
+  return new Promise(res => {
+    if (m.isFile) m.file(f => { ds.push({ file: f, duong: tienTo + f.name }); res(); }, () => res());
+    else if (m.isDirectory) {
+      const r = m.createReader(), tatCa = [];
+      const lay = () => r.readEntries(async ls => { if (!ls.length) { for (const c of tatCa) await doc(c, tienTo + m.name + '/', ds); res(); } else { tatCa.push(...ls); lay(); } }, () => res());
+      lay();
+    } else res();
+  });
+}
+
+// ---------- tuỳ chọn ----------
+$('chatLuong').oninput = e => $('giaTriCL').textContent = e.target.value;
+$('kichThuoc').onchange = e => $('kichThuocKhac').classList.toggle('an', e.target.value !== 'khac');
+$('dinhDang').onchange = e => $('goiYDinhDang').textContent = e.target.value === 'jpg' ? 'Ảnh PNG có nền trong suốt sẽ được lót nền trắng.' : e.target.value === 'webp' ? 'WebP giữ được nền trong suốt. Word/PowerPoint đời cũ có thể không mở được.' : 'PNG chỉ thu nhỏ kích thước, không giảm chất lượng được nên giảm ít hơn JPG.';
+function layTuyChon() {
+  let canh = $('kichThuoc').value === 'khac' ? parseInt($('kichThuocKhac').value, 10) || 0 : parseInt($('kichThuoc').value, 10);
+  return { canh, cl: parseInt($('chatLuong').value, 10) / 100, dd: $('dinhDang').value, giuGoc: $('giuGocNeuLon').checked, cauTruc: $('giuCauTruc').checked };
+}
+
+// ---------- nén 1 ảnh ----------
+async function nen1(file, tc) {
+  let bm;
+  try { bm = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+  catch (e) { bm = await new Promise((ok, loi) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => loi(new Error('Không đọc được ảnh')); i.src = URL.createObjectURL(file); }); }
+  const w0 = bm.width, h0 = bm.height;
+  const tl = tc.canh > 0 ? Math.min(1, tc.canh / Math.max(w0, h0)) : 1;
+  const w = Math.max(1, Math.round(w0 * tl)), h = Math.max(1, Math.round(h0 * tl));
+  const goc = (file.type || '').toLowerCase();
+  let kieu = tc.dd === 'webp' ? 'image/webp' : tc.dd === 'goc' ? (/png|webp/.test(goc) ? goc : 'image/jpeg') : 'image/jpeg';
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const cx = cv.getContext('2d');
+  if (kieu === 'image/jpeg') { cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); }
+  cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
+  cx.drawImage(bm, 0, 0, w, h);
+  if (bm.close) bm.close(); else if (bm.src) URL.revokeObjectURL(bm.src);
+  let blob = await new Promise(ok => cv.toBlob(ok, kieu, tc.cl));
+  if (!blob || (kieu === 'image/webp' && blob.type !== 'image/webp')) { kieu = 'image/jpeg'; cx.globalCompositeOperation = 'destination-over'; cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); blob = await new Promise(ok => cv.toBlob(ok, kieu, tc.cl)); }
+  cv.width = cv.height = 0;
+  const duoi = kieu === 'image/webp' ? 'webp' : kieu === 'image/png' ? 'png' : 'jpg';
+  // ảnh nén ra nặng hơn ảnh gốc → giữ ảnh gốc (đúng tên, đúng định dạng gốc)
+  if (tc.giuGoc && blob.size >= file.size) return { blob: file, duoi: null, w: w0, h: h0, giuGoc: true };
+  return { blob, duoi, w, h, w0, h0 };
+}
+
+// ---------- ZIP (không nén lại, ảnh đã nén sẵn) ----------
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function taoZip(tep) {   // tep: [{ ten, u8 }]
+  const enc = new TextEncoder(), phan = [], tt = []; let viTri = 0;
+  const now = new Date(), gio = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1), ngay = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  for (const f of tep) {
+    const ten = enc.encode(f.ten), crc = crc32(f.u8), n = f.u8.length;
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint16(10, gio, true); h.setUint16(12, ngay, true); h.setUint32(14, crc, true); h.setUint32(18, n, true); h.setUint32(22, n, true);
+    h.setUint16(26, ten.length, true); h.setUint16(28, 0, true);
+    phan.push(h.buffer, ten, f.u8);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+    c.setUint16(12, gio, true); c.setUint16(14, ngay, true); c.setUint32(16, crc, true); c.setUint32(20, n, true); c.setUint32(24, n, true);
+    c.setUint16(28, ten.length, true); c.setUint32(42, viTri, true);
+    tt.push(c.buffer, ten);
+    viTri += 30 + ten.length + n;
+  }
+  const coTT = tt.reduce((s, x) => s + (x.byteLength || x.length), 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, tep.length, true); e.setUint16(10, tep.length, true); e.setUint32(12, coTT, true); e.setUint32(16, viTri, true);
+  return new Blob([...phan, ...tt, e.buffer], { type: 'application/zip' });
+}
+
+// ---------- chạy ----------
+function hienTienDo(xong, tong, goc, sau, loi) {
+  $('thanhTienDo').style.width = (tong ? xong / tong * 100 : 0) + '%';
+  const giam = goc ? Math.round((1 - sau / goc) * 100) : 0;
+  $('tong').innerHTML = `<span>Đã xử lý <b>${xong}/${tong}</b></span><span>Gốc <b>${kb(goc)}</b> → <b class="xanh">${kb(sau)}</b></span><span>Giảm <b class="xanh">${giam}%</b></span>` + (loi ? `<span class="do">Lỗi: <b>${loi}</b></span>` : '');
+}
+function themDong(a, kq, loi) {
+  const tr = document.createElement('tr');
+  if (loi) tr.innerHTML = `<td class="ten"></td><td colspan="4" class="do">${loi}</td>`;
+  else {
+    const giam = Math.round((1 - kq.blob.size / a.file.size) * 100);
+    tr.innerHTML = `<td class="ten"></td><td>${kq.giuGoc ? kq.w + '×' + kq.h + ' (giữ gốc)' : (kq.w0 !== kq.w ? kq.w0 + '×' + kq.h0 + ' → ' : '') + kq.w + '×' + kq.h}</td><td>${kb(a.file.size)}</td><td>${kb(kq.blob.size)}</td><td class="${giam > 0 ? 'xanh' : ''}">${giam > 0 ? '−' + giam + '%' : '0%'}</td>`;
+  }
+  tr.firstChild.textContent = a.duong;
+  $('bang').appendChild(tr);
+}
+let urlXem = [];
+function xemThu(a, kq) {
+  urlXem.forEach(u => URL.revokeObjectURL(u));
+  urlXem = [URL.createObjectURL(a.file), URL.createObjectURL(kq.blob)];
+  $('anhTruoc').src = urlXem[0]; $('anhSau').src = urlXem[1];
+  $('chuTruoc').textContent = 'Ảnh gốc — ' + kb(a.file.size);
+  $('chuSau').textContent = 'Sau khi nén — ' + kb(kq.blob.size);
+  $('xem').classList.remove('an');
+}
+function tenRa(a, kq, tc) {
+  let p = tc.cauTruc ? a.duong : a.duong.split('/').pop();
+  return kq.duoi ? ganDuoi(p, kq.duoi) : p;
+}
+
+async function chay(cheDo) {
+  if (dangChay || !dsAnh.length) return;
+  const tc = layTuyChon();
+  let dich = null;
+  if (cheDo === 'thumuc') {
+    if (!window.showDirectoryPicker) { alert('Trình duyệt này không cho lưu thẳng vào thư mục. Hãy dùng nút "Nén và tải về file ZIP".'); return; }
+    try { dich = await showDirectoryPicker({ id: 'nenanh-dich', mode: 'readwrite' }); } catch (e) { return; }
+    // thư mục lưu chứa ảnh gốc → ảnh cùng tên có thể bị ghi đè lên ảnh gốc
+    let chuaGoc = 0;
+    for (const a of dsAnh) if (a.fh) { try { if (await dich.resolve(a.fh)) chuaGoc++; } catch (e) {} }
+    if (chuaGoc && !confirm(`⚠️ Thư mục "${dich.name}" đang chứa ${chuaGoc} ảnh gốc bạn chọn. Lưu vào đây thì ảnh nén có thể GHI ĐÈ lên ảnh gốc (mất ảnh gốc).\n\nNên bấm "Huỷ" rồi chọn/tạo một thư mục khác.\nVẫn muốn lưu vào đây?`)) return;
+  }
+  dangChay = true; canDung = false; capNhatChon();
+  $('nutDung').classList.remove('an'); $('vungTienDo').classList.remove('an'); $('bang').innerHTML = ''; $('xem').classList.add('an');
+  const tong = dsAnh.length, zip = [], daDung = new Set();
+  let xong = 0, goc = 0, sau = 0, loi = 0, ghiDe = 0;
+  hienTienDo(0, tong, 0, 0, 0);
+  const dsCho = dsAnh.slice(); let iTiep = 0;
+  const tenKhongTrung = ten => { let t = ten, k = 2; while (daDung.has(t.toLowerCase())) t = ten.replace(/(\.[^.\/]+)?$/, m => ' (' + (k++) + ')' + m); daDung.add(t.toLowerCase()); return t; };
+  async function luong() {
+    while (!canDung && iTiep < dsCho.length) {
+      const a = dsCho[iTiep++];
+      try {
+        const kq = await nen1(a.file, tc);
+        const ten = tenKhongTrung(tenRa(a, kq, tc));
+        if (dich) await ghiVaoThuMuc(dich, ten, kq.blob);
+        else zip.push({ ten, u8: new Uint8Array(await kq.blob.arrayBuffer()) });
+        goc += a.file.size; sau += kq.blob.size; themDong(a, kq);
+        if (xong === 0 || Math.random() < 0.05) xemThu(a, kq);
+      } catch (e) { loi++; themDong(a, null, 'Lỗi: ' + (e && e.message || e)); }
+      xong++; hienTienDo(xong, tong, goc, sau, loi);
+    }
+  }
+  const soLuong = Math.min(4, navigator.hardwareConcurrency || 2);
+  await Promise.all(Array.from({ length: soLuong }, luong));
+  if (!dich && zip.length) {
+    const blob = taoZip(zip), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'anh-da-nen-' + new Date().toISOString().slice(0, 10) + '.zip';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  }
+  dangChay = false; $('nutDung').classList.add('an'); capNhatChon();
+  $('tong').insertAdjacentHTML('beforeend', `<span><b>${canDung ? '⏹ Đã dừng' : '✅ Xong'}</b>${dich ? ' — đã lưu vào thư mục "' + dich.name + '"' : zip.length ? ' — đã tải file ZIP' : ''}</span>`);
+}
+async function ghiVaoThuMuc(goc, duong, blob) {
+  const phan = duong.split('/').filter(Boolean); let d = goc;
+  for (let i = 0; i < phan.length - 1; i++) d = await d.getDirectoryHandle(phan[i], { create: true });
+  const fh = await d.getFileHandle(phan[phan.length - 1], { create: true });
+  const w = await fh.createWritable(); await w.write(blob); await w.close();
+}
+$('nutNenThuMuc').onclick = () => chay('thumuc');
+$('nutNenZip').onclick = () => chay('zip');
+$('nutDung').onclick = () => { canDung = true; };
+if (!window.showDirectoryPicker) {
+  $('nutNenThuMuc').classList.add('an'); $('nutNenZip').classList.add('chinh');
+  $('goiYLuu').textContent = 'Trình duyệt này (điện thoại/iPad/Firefox) chỉ tải về được file ZIP. Muốn lưu thẳng vào thư mục hãy mở bằng Chrome hoặc Edge trên máy tính.';
+}
+capNhatChon();
+</script>
+</body>
+</html>
